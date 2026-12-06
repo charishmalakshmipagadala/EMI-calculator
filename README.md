@@ -1,0 +1,53 @@
+# Loan EMI Calculator
+
+A small React component that calculates the monthly EMI (Equated Monthly Instalment) for a loan, along with total interest and total payment. Built with Vite and React.
+
+## Features
+
+- Inputs for **loan amount**, **annual interest rate** and **tenure** (in years or months)
+- **Live results**: monthly EMI, total interest, total payment, and a principal-vs-interest bar
+- **Input validation** with inline, accessible error messages:
+  - every field is required and must be a plain positive number (`1e5`, `0x10`, `12,000` and negatives are rejected)
+  - loan amount: ₹1,000 – ₹10,00,00,000
+  - interest rate: 0 – 50% per year (0% is allowed and handled as an interest-free loan)
+  - tenure: 1 – 360 months, or 0.5 – 30 years; the tenure must work out to a whole number of months
+- Errors only appear after you edit a field, so the form doesn't open full of red text
+- Works in light and dark mode, and on mobile screens
+
+## Formula
+
+```
+EMI = P × r × (1 + r)^n / ((1 + r)^n − 1)
+
+P = principal
+r = annual rate / 12 / 100   (monthly rate)
+n = tenure in months
+```
+
+When `r = 0`, the EMI is simply `P / n`.
+Total payment = `EMI × n`, and total interest = `total payment − P`.
+
+Example: ₹10,00,000 at 10% for 20 years gives an EMI of **₹9,650.22** and total interest of **₹13,16,051.95**.
+
+## Getting started
+
+Requires Node.js 18 or later.
+
+```bash
+npm install
+npm run dev      # start the dev server at http://localhost:5173
+npm test         # run unit tests (Vitest)
+npm run build    # production build in dist/
+```
+
+## Project structure
+
+```
+src/
+  lib/emi.js                      # pure calculation + validation logic (no React)
+  lib/emi.test.js                 # unit tests for the logic
+  components/EmiCalculator.jsx    # the calculator component
+  App.jsx, main.jsx, index.css    # app shell and styles
+```
+
+The calculation and validation live in a plain JavaScript module, separate from the UI, so they can be unit tested on their own and reused elsewhere. The component can be dropped into any React app with `import EmiCalculator from './components/EmiCalculator.jsx'`.

@@ -1,0 +1,134 @@
+:root {
+  --bg: #f4f6fa;
+  --card: #ffffff;
+  --text: #1c2230;
+  --muted: #5d6677;
+  --border: #d5dae3;
+  --accent: #2f5bd3;
+  --interest: #f0a33a;
+  --error: #c62828;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12151c;
+    --card: #1b1f29;
+    --text: #e8ebf2;
+    --muted: #9aa3b5;
+    --border: #343a48;
+    --accent: #6d8ff0;
+    --interest: #f0b05a;
+    --error: #ff6b6b;
+  }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+
+.page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+
+.calc {
+  width: 100%;
+  max-width: 440px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.06);
+}
+
+.calc h1 { margin: 0 0 20px; font-size: 1.4rem; }
+
+.calc-form { display: grid; gap: 16px; }
+
+.field label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.input-row { display: flex; gap: 8px; }
+
+.field input,
+.field select {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.field input { flex: 1; min-width: 0; }
+.field input:focus,
+.field select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.field.has-error input { border-color: var(--error); }
+
+.error {
+  color: var(--error);
+  font-size: 0.8rem;
+  margin: 6px 0 0;
+}
+
+.calc-result {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.emi { display: flex; flex-direction: column; gap: 2px; }
+.emi .label { color: var(--muted); font-size: 0.85rem; }
+.emi .value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.breakdown { margin: 16px 0; display: grid; gap: 8px; }
+.breakdown div { display: flex; justify-content: space-between; }
+.breakdown dt { color: var(--muted); }
+.breakdown dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.bar {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--interest);
+  overflow: hidden;
+}
+.bar-principal {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.25s ease;
+}
+
+.legend {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+.dot.principal { background: var(--accent); }
+.dot.interest { background: var(--interest); }
+
+.placeholder { color: var(--muted); margin: 0; }
