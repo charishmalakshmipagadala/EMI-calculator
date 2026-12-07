@@ -58,6 +58,9 @@ src/
   lib/emi.test.js                 # unit tests for the logic
   components/EmiCalculator.jsx    # the calculator component
   App.jsx, main.jsx, index.css    # app shell and styles
+docs/
+  screenshot.png                  # UI with a calculated result
+  screenshot-validation.png       # UI showing validation errors
 ```
 
 The calculation and validation live in a plain JavaScript module, separate from the UI, so they can be unit tested on their own and reused elsewhere. The component can be dropped into any React app with `import EmiCalculator from './components/EmiCalculator.jsx'`.
