@@ -12,23 +12,18 @@ const FIELD_ORDER = ['amount', 'rate', 'tenure']
 
 export default function EmiCalculator() {
   const [form, setForm] = useState(DEFAULTS)
-  // Errors appear only after the first Calculate click, then update live as fields are fixed.
   const [submitted, setSubmitted] = useState(false)
-  // Snapshot of the last successful calculation: { principal, emi, totalInterest, totalPayment }.
   const [result, setResult] = useState(null)
 
   const { errors, values } = useMemo(() => validate(form), [form])
 
   const update = (field) => (e) => {
     const value = e.target.value
-    // Ignore keystrokes that can never form a valid number (letters, "-", a second ".").
-    // Months must be whole, so "." is blocked there too.
     if (field !== 'tenureUnit') {
       const integer = field === 'tenure' && form.tenureUnit === 'months'
       if (!isAllowedInput(value, { integer })) return
     }
     setForm((f) => ({ ...f, [field]: value }))
-    // Inputs changed, so the old result no longer matches them.
     setResult(null)
   }
 
