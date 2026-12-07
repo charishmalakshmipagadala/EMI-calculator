@@ -2,6 +2,12 @@
 
 A small React component that calculates the monthly EMI (Equated Monthly Instalment) for a loan, along with total interest and total payment. Built with Vite and React.
 
+## Screenshots
+
+| Result | Validation errors |
+| --- | --- |
+| <img src="docs/screenshot.png" alt="Calculator showing a monthly EMI of ₹10,258.27 for ₹5,00,000 at 8.5% over 5 years" width="380"> | <img src="docs/screenshot-validation.png" alt="Calculator showing error messages for an empty amount, a 60% rate and a 1.3-year tenure" width="380"> |
+
 ## Features
 
 - Inputs for **loan amount**, **annual interest rate** and **tenure** (in years or months)
