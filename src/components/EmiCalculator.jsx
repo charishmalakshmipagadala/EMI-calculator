@@ -11,31 +11,39 @@ const DEFAULTS = { amount: '500000', rate: '8.5', tenure: '5', tenureUnit: 'year
 
 export default function EmiCalculator() {
   const [form, setForm] = useState(DEFAULTS)
-  // Only show a field's error once the user has interacted with it.
-  const [touched, setTouched] = useState({})
+  // Errors appear only after the first Calculate click, then update live as fields are fixed.
+  const [submitted, setSubmitted] = useState(false)
+  // Snapshot of the last successful calculation: { principal, emi, totalInterest, totalPayment }.
+  const [result, setResult] = useState(null)
 
   const { errors, values } = useMemo(() => validate(form), [form])
-  const isValid = Object.keys(errors).length === 0
-
-  const result = useMemo(() => {
-    if (!isValid) return null
-    return calculateEmi(values.amount, values.rate, toMonths(values.tenure, form.tenureUnit))
-  }, [isValid, values, form.tenureUnit])
 
   const update = (field) => (e) => {
     setForm((f) => ({ ...f, [field]: e.target.value }))
-    setTouched((t) => ({ ...t, [field]: true }))
+    // Inputs changed, so the old result no longer matches them.
+    setResult(null)
   }
 
-  const showError = (field) => touched[field] && errors[field]
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    setSubmitted(true)
+    if (Object.keys(errors).length > 0) {
+      setResult(null)
+      return
+    }
+    const months = toMonths(values.tenure, form.tenureUnit)
+    setResult({ principal: values.amount, ...calculateEmi(values.amount, values.rate, months) })
+  }
 
-  const principalShare = result ? (values.amount / result.totalPayment) * 100 : 0
+  const showError = (field) => submitted && errors[field]
+
+  const principalShare = result ? (result.principal / result.totalPayment) * 100 : 0
 
   return (
     <section className="calc" aria-labelledby="calc-title">
       <h1 id="calc-title">Loan EMI Calculator</h1>
 
-      <form className="calc-form" onSubmit={(e) => e.preventDefault()} noValidate>
+      <form className="calc-form" onSubmit={handleSubmit} noValidate>
         <Field
           id="amount"
           label="Loan amount (₹)"
@@ -73,6 +81,9 @@ export default function EmiCalculator() {
             </select>
           }
         />
+        <button type="submit" className="calc-button">
+          Calculate EMI
+        </button>
       </form>
 
       <div className="calc-result" aria-live="polite">
@@ -85,7 +96,7 @@ export default function EmiCalculator() {
             <dl className="breakdown">
               <div>
                 <dt>Principal</dt>
-                <dd>{inr.format(values.amount)}</dd>
+                <dd>{inr.format(result.principal)}</dd>
               </div>
               <div>
                 <dt>Total interest</dt>
@@ -109,7 +120,9 @@ export default function EmiCalculator() {
             </div>
           </>
         ) : (
-          <p className="placeholder">Enter valid loan details to see your EMI.</p>
+          <p className="placeholder">
+            Enter your loan details and press <strong>Calculate EMI</strong>.
+          </p>
         )}
       </div>
     </section>
