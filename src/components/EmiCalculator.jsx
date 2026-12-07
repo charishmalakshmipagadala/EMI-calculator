@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { calculateEmi, toMonths, validate } from '../lib/emi.js'
+import { calculateEmi, isAllowedInput, rangeHint, toMonths, validate } from '../lib/emi.js'
 
 const inr = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -8,6 +8,7 @@ const inr = new Intl.NumberFormat('en-IN', {
 })
 
 const DEFAULTS = { amount: '500000', rate: '8.5', tenure: '5', tenureUnit: 'years' }
+const FIELD_ORDER = ['amount', 'rate', 'tenure']
 
 export default function EmiCalculator() {
   const [form, setForm] = useState(DEFAULTS)
@@ -19,7 +20,14 @@ export default function EmiCalculator() {
   const { errors, values } = useMemo(() => validate(form), [form])
 
   const update = (field) => (e) => {
-    setForm((f) => ({ ...f, [field]: e.target.value }))
+    const value = e.target.value
+    // Ignore keystrokes that can never form a valid number (letters, "-", a second ".").
+    // Months must be whole, so "." is blocked there too.
+    if (field !== 'tenureUnit') {
+      const integer = field === 'tenure' && form.tenureUnit === 'months'
+      if (!isAllowedInput(value, { integer })) return
+    }
+    setForm((f) => ({ ...f, [field]: value }))
     // Inputs changed, so the old result no longer matches them.
     setResult(null)
   }
@@ -27,8 +35,10 @@ export default function EmiCalculator() {
   const handleSubmit = (e) => {
     e.preventDefault()
     setSubmitted(true)
-    if (Object.keys(errors).length > 0) {
+    const firstInvalid = FIELD_ORDER.find((field) => errors[field])
+    if (firstInvalid) {
       setResult(null)
+      document.getElementById(firstInvalid)?.focus()
       return
     }
     const months = toMonths(values.tenure, form.tenureUnit)
@@ -50,6 +60,7 @@ export default function EmiCalculator() {
           value={form.amount}
           onChange={update('amount')}
           error={showError('amount')}
+          hint={rangeHint('amount')}
           inputMode="decimal"
           placeholder="e.g. 500000"
         />
@@ -59,6 +70,7 @@ export default function EmiCalculator() {
           value={form.rate}
           onChange={update('rate')}
           error={showError('rate')}
+          hint={rangeHint('rate')}
           inputMode="decimal"
           placeholder="e.g. 8.5"
         />
@@ -68,7 +80,8 @@ export default function EmiCalculator() {
           value={form.tenure}
           onChange={update('tenure')}
           error={showError('tenure')}
-          inputMode="decimal"
+          hint={rangeHint('tenure', form.tenureUnit)}
+          inputMode={form.tenureUnit === 'months' ? 'numeric' : 'decimal'}
           placeholder={form.tenureUnit === 'years' ? 'e.g. 5' : 'e.g. 60'}
           addon={
             <select
@@ -129,8 +142,9 @@ export default function EmiCalculator() {
   )
 }
 
-function Field({ id, label, error, addon, ...inputProps }) {
+function Field({ id, label, error, hint, addon, ...inputProps }) {
   const errorId = `${id}-error`
+  const hintId = `${id}-hint`
   return (
     <div className={`field ${error ? 'has-error' : ''}`}>
       <label htmlFor={id}>{label}</label>
@@ -141,14 +155,18 @@ function Field({ id, label, error, addon, ...inputProps }) {
           type="text"
           autoComplete="off"
           aria-invalid={Boolean(error)}
-          aria-describedby={error ? errorId : undefined}
+          aria-describedby={error ? errorId : hintId}
           {...inputProps}
         />
         {addon}
       </div>
-      {error && (
+      {error ? (
         <p id={errorId} className="error" role="alert">
           {error}
+        </p>
+      ) : (
+        <p id={hintId} className="hint">
+          {hint}
         </p>
       )}
     </div>

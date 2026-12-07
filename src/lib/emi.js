@@ -33,6 +33,25 @@ export function toMonths(tenure, unit) {
 }
 
 /**
+ * Whether a partially typed value is allowed in the input at all.
+ * Used to block keystrokes like letters, signs or a second decimal point.
+ */
+export function isAllowedInput(raw, { integer = false, maxLength = 12 } = {}) {
+  if (raw.length > maxLength) return false
+  return integer ? /^\d*$/.test(raw) : /^\d*\.?\d*$/.test(raw)
+}
+
+/** Human-readable allowed range for each field, shown as a hint under the input. */
+export function rangeHint(field, tenureUnit) {
+  const fmt = (n) => n.toLocaleString('en-IN')
+  if (field === 'amount') return `₹${fmt(LIMITS.amount.min)} – ₹${fmt(LIMITS.amount.max)}`
+  if (field === 'rate') return `${LIMITS.rate.min}% – ${LIMITS.rate.max}%, up to 2 decimals`
+  return tenureUnit === 'years'
+    ? `0.5 – ${LIMITS.tenure.max / 12} years`
+    : `${LIMITS.tenure.min} – ${LIMITS.tenure.max} months`
+}
+
+/**
  * Validates raw string inputs from the form.
  * Returns { errors, values } — errors is keyed by field, values holds parsed numbers
  * (only meaningful when errors is empty).
@@ -41,20 +60,24 @@ export function validate({ amount, rate, tenure, tenureUnit }) {
   const errors = {}
   const values = {}
 
-  const check = (field, raw, label, { min, max }, { integer = false } = {}) => {
+  const check = (field, raw, label, { min, max }, { integer = false, maxDecimals = 2 } = {}) => {
     const trimmed = String(raw).trim()
     if (trimmed === '') {
       errors[field] = `${label} is required`
       return
     }
-    // Reject things Number() would happily accept, like "1e5" or "0x10".
-    if (!/^\d+(\.\d+)?$/.test(trimmed)) {
+    // Accepts "12", "12.5", "12." and ".5"; rejects things Number() would happily
+    // accept, like "1e5" or "0x10", as well as signs and commas.
+    if (!/^(\d+\.?\d*|\.\d+)$/.test(trimmed)) {
       errors[field] = `${label} must be a positive number`
       return
     }
     const n = Number(trimmed)
+    const decimals = (trimmed.split('.')[1] ?? '').length
     if (integer && !Number.isInteger(n)) {
       errors[field] = `${label} must be a whole number`
+    } else if (decimals > maxDecimals) {
+      errors[field] = `${label} can have at most ${maxDecimals} decimal places`
     } else if (n < min || n > max) {
       errors[field] = `${label} must be between ${min.toLocaleString('en-IN')} and ${max.toLocaleString('en-IN')}`
     } else {

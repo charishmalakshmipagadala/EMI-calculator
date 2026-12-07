@@ -11,6 +11,10 @@ A small React component that calculates the monthly EMI (Equated Monthly Instalm
   - loan amount: ₹1,000 – ₹10,00,00,000
   - interest rate: 0 – 50% per year (0% is allowed and handled as an interest-free loan)
   - tenure: 1 – 360 months, or 0.5 – 30 years; the tenure must work out to a whole number of months
+  - amount, rate and tenure in years allow at most 2 decimal places
+  - keystrokes that can never form a valid number (letters, `-`, a second `.`, or `.` when the tenure is in months) are blocked as you type, and inputs are capped at 12 characters
+  - each field shows its allowed range below it
+  - when you press Calculate with errors, focus moves to the first invalid field
 - Errors appear when you press Calculate, then update as you fix each field; editing an input clears the old result so it never shows figures for different inputs
 - Works in light and dark mode, and on mobile screens
 
